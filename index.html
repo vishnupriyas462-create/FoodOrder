@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodOrder – Fast, Fresh & Delicious Food Delivery</title>
+  <!-- Modern Google Font & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo-brand">
+        <span class="logo-icon">🍔</span>
+        <span>Food<span style="color:var(--accent);">Order</span></span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">🏠 Home</a></li>
+        <li><a href="#restaurants-section">🍽️ Restaurants</a></li>
+        <li><a href="javascript:void(0)" onclick="UI.openOrderHistoryModal()">📜 My Orders</a></li>
+        <li id="dashboard-nav-link" style="display:none;"><a href="javascript:void(0)" onclick="UI.openDashboardModal()">⚙️ Dashboard</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle-btn" class="icon-btn" onclick="UI.toggleTheme()" title="Toggle Dark/Light Mode">🌙</button>
+
+        <!-- Backend Status Indicator Pill -->
+        <div id="backend-status-badge" style="display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 700; padding: 4px 8px; border-radius: var(--radius-full); background: rgba(16, 185, 129, 0.15); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3);">
+          <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10B981; animation: pulse 1.5s infinite;"></span>
+          <span>Backend Ready</span>
+        </div>
+
+        <!-- Cart Trigger Button -->
+        <button class="icon-btn" onclick="UI.openCartDrawer()" title="View Shopping Cart">
+          <span>🛒</span>
+          <span id="nav-cart-badge" class="cart-badge" style="display:none;">0</span>
+        </button>
+
+        <!-- User Profile Pill -->
+        <div id="user-pill" class="user-pill" onclick="UI.openProfileModal()" title="View Profile">
+          <div class="user-avatar">U</div>
+          <span>Account</span>
+        </div>
+
+        <!-- Login / Register Switcher -->
+        <button class="btn btn-sm btn-secondary" onclick="UI.openAuthModal(false)">Sign In</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Promotional Section -->
+  <section class="hero-section">
+    <div class="hero-container">
+      <div class="hero-text">
+        <h1>Craving Delicious Food? <span>Delivered In Minutes.</span></h1>
+        <p>Order from the highest rated local restaurants, authentic chefs, and trending bakeries with real-time live GPS delivery tracking.</p>
+        
+        <div class="search-box-wrapper">
+          <span>🔍</span>
+          <input type="text" id="search-input" placeholder="Search pizza, sushi, burgers, ramen or restaurant..." />
+          <button class="search-btn" onclick="UI.renderRestaurants()">Find Food</button>
+        </div>
+
+        <!-- Promo announcement banner -->
+        <div style="margin-top: 1.5rem; display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; font-weight: 600;">
+          <span style="background: var(--primary); color: white; padding: 2px 8px; border-radius: 4px;">PROMO</span>
+          <span>Use coupon code <strong>INTERN50</strong> for 50% discount on your order!</span>
+        </div>
+      </div>
+
+      <div class="hero-banner-art">
+        <div class="hero-image-card">
+          <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&auto=format&fit=crop&q=80" alt="Gourmet Dishes" />
+          <div class="floating-badge">
+            <span style="font-size: 1.5rem;">🔥</span>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">Trending</div>
+              <div style="font-size: 1rem; color: var(--primary);">Fresh Fast Food</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Food Categories Horizontal Bar -->
+  <section class="categories-section">
+    <div class="categories-bar" id="categories-bar">
+      <!-- Populated dynamically by script.js -->
+    </div>
+  </section>
+
+  <!-- Main Restaurant Listings Container -->
+  <main class="main-content" id="restaurants-section">
+    <div class="section-header">
+      <h2><span>⭐</span> Featured Restaurants & Eateries</h2>
+      <button class="btn btn-sm btn-secondary" onclick="UI.clearFilters()">Clear All Filters</button>
+    </div>
+
+    <!-- Dynamic Restaurant Cards Grid -->
+    <div class="restaurants-grid" id="restaurants-grid">
+      <!-- Injected by script.js -->
+    </div>
+  </main>
+
+  <!-- Shopping Cart Drawer (Slide-in) -->
+  <div id="cart-drawer-overlay" class="cart-drawer-overlay" onclick="UI.closeCartDrawer()"></div>
+  <aside id="cart-drawer" class="cart-drawer">
+    <div class="cart-header">
+      <div style="display:flex; align-items:center; gap:0.5rem;">
+        <span style="font-size:1.3rem;">🛒</span>
+        <h3 style="font-size:1.2rem; font-weight:800;">Your Food Basket</h3>
+      </div>
+      <button class="close-btn" onclick="UI.closeCartDrawer()">✕</button>
+    </div>
+
+    <div class="cart-body" id="cart-drawer-items">
+      <!-- Injected by script.js -->
+    </div>
+
+    <div class="cart-footer">
+      <!-- Promo code coupon form -->
+      <div style="margin-bottom: 1rem;">
+        <div style="display: flex; gap: 0.5rem;">
+          <input type="text" id="promo-code-input" class="form-control" placeholder="Promo code (e.g. INTERN50)" style="padding: 0.5rem 0.8rem; text-transform: uppercase;" />
+          <button class="btn btn-secondary btn-sm" onclick="UI.applyPromoCode()">Apply</button>
+        </div>
+        <div id="applied-promo-info" style="display:none; font-size:0.85rem; color:var(--success); margin-top:0.4rem;"></div>
+      </div>
+
+      <div class="cart-summary-line">
+        <span style="color:var(--text-muted);">Subtotal</span>
+        <span id="cart-drawer-subtotal" style="font-weight:600;">$0.00</span>
+      </div>
+      <div class="cart-summary-line">
+        <span style="color:var(--text-muted);">Promo Discount</span>
+        <span id="cart-drawer-discount" style="color:var(--success); font-weight:600;">-$0.00</span>
+      </div>
+      <div class="cart-summary-line">
+        <span style="color:var(--text-muted);">Standard Delivery</span>
+        <span style="font-weight:600;">$2.99</span>
+      </div>
+      <div class="cart-summary-total">
+        <span>Total</span>
+        <span id="cart-drawer-total" style="color:var(--primary);">$0.00</span>
+      </div>
+
+      <button class="btn btn-primary btn-block" onclick="UI.openCheckoutModal()">
+        Proceed to Checkout →
+      </button>
+    </div>
+  </aside>
+
+  <!-- Restaurant Details & Menu Modal -->
+  <div id="restaurant-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 750px;">
+      <div class="modal-header">
+        <h2 id="rest-modal-title" class="modal-title">Restaurant Details</h2>
+        <button class="close-btn modal-close-trigger">✕</button>
+      </div>
+      <div id="rest-modal-body">
+        <!-- Rendered by script.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 580px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Complete Your Order</h2>
+        <button class="close-btn modal-close-trigger">✕</button>
+      </div>
+      <div id="checkout-order-summary"></div>
+      
+      <form id="checkout-form" onsubmit="UI.processCheckout(event)">
+        <div class="form-group">
+          <label>📍 Select Delivery Address</label>
+          <select id="checkout-address-select" class="form-control" required>
+            <!-- Injected by script.js -->
+          </select>
+        </div>
+
+        <div class="form-group" id="custom-address-wrapper" style="display:none;">
+          <label>Enter New Address</label>
+          <input type="text" id="checkout-custom-address" class="form-control" placeholder="Street, Apartment, City, Postal Code" />
+        </div>
+
+        <div class="form-group">
+          <label>💳 Payment Method</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 0.4rem;">
+            <label style="display:flex; align-items:center; gap:0.5rem; background:var(--bg); padding:0.8rem; border-radius:var(--radius-sm); border:1px solid var(--surface-border); cursor:pointer;">
+              <input type="radio" name="paymentMethod" value="Credit Card" checked />
+              <span>💳 Credit Card</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:0.5rem; background:var(--bg); padding:0.8rem; border-radius:var(--radius-sm); border:1px solid var(--surface-border); cursor:pointer;">
+              <input type="radio" name="paymentMethod" value="UPI / QR Code" />
+              <span>📱 UPI / PhonePe</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:0.5rem; background:var(--bg); padding:0.8rem; border-radius:var(--radius-sm); border:1px solid var(--surface-border); cursor:pointer;">
+              <input type="radio" name="paymentMethod" value="Debit Card" />
+              <span>🏦 Debit Card</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:0.5rem; background:var(--bg); padding:0.8rem; border-radius:var(--radius-sm); border:1px solid var(--surface-border); cursor:pointer;">
+              <input type="radio" name="paymentMethod" value="Cash on Delivery" />
+              <span>💵 Cash On Delivery</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Delivery Instructions (Optional)</label>
+          <input type="text" class="form-control" placeholder="e.g. Ring the doorbell or leave with concierge" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="padding: 1rem; font-size: 1.1rem;">
+          Place Order & Pay
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Real-time Order Tracking Modal -->
+  <div id="order-tracking-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 650px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Live Order Tracking</h2>
+          <span style="font-size:0.85rem; color:var(--text-muted);">Tracking ID: #<strong id="tracking-order-id"></strong></span>
+        </div>
+        <button class="close-btn modal-close-trigger">✕</button>
+      </div>
+      <div id="tracking-modal-body">
+        <!-- Rendered by script.js with status progression -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Past Order History Modal -->
+  <div id="order-history-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 700px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Order History & Reordering</h2>
+        <button class="close-btn modal-close-trigger">✕</button>
+      </div>
+      <div id="order-history-container">
+        <!-- Rendered by script.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile & Saved Addresses Modal -->
+  <div id="profile-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 580px;">
+      <div class="modal-header">
+        <h2 class="modal-title">User Profile & Addresses</h2>
+        <button class="close-btn modal-close-trigger">✕</button>
+      </div>
+      
+      <form onsubmit="UI.saveProfile(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="prof-name-input" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="prof-email-input" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="prof-phone-input" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Switch Role (Demo Multi-Role)</label>
+          <select id="prof-role-select" class="form-control">
+            <option value="Customer">Customer</option>
+            <option value="Restaurant Owner">Restaurant Owner</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+
+        <div style="margin: 1.5rem 0;">
+          <label style="font-weight: 700; display:block; margin-bottom: 0.5rem;">Saved Delivery Addresses</label>
+          <div id="prof-addresses-list"></div>
+          <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+            <input type="text" id="new-address-input" class="form-control" placeholder="Add new delivery address..." />
+            <button type="button" class="btn btn-secondary btn-sm" onclick="UI.addAddress()">+ Add</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Save Profile Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Multi-Role Login / Registration Modal -->
+  <div id="auth-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Sign In / Register</h2>
+        <button class="close-btn modal-close-trigger">✕</button>
+      </div>
+
+      <!-- Login View -->
+      <div id="auth-login-view">
+        <form onsubmit="UI.handleAuthSubmit(event, false)">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="login-email" class="form-control" value="alex@example.com" required />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" class="form-control" value="password123" required />
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select id="login-role" class="form-control">
+              <option value="Customer">Customer</option>
+              <option value="Restaurant Owner">Restaurant Owner</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Log In</button>
+          <p style="text-align:center; margin-top:1rem; font-size:0.9rem;">
+            New user? <a href="javascript:void(0)" onclick="UI.openAuthModal(true)" style="color:var(--primary); font-weight:700;">Create an account</a>
+          </p>
+        </form>
+      </div>
+
+      <!-- Register View -->
+      <div id="auth-register-view" style="display:none;">
+        <form onsubmit="UI.handleAuthSubmit(event, true)">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="reg-name" class="form-control" placeholder="Jane Doe" required />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="reg-email" class="form-control" placeholder="jane@example.com" required />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" class="form-control" placeholder="••••••••" required />
+          </div>
+          <div class="form-group">
+            <label>Account Role</label>
+            <select id="reg-role" class="form-control">
+              <option value="Customer">Customer</option>
+              <option value="Restaurant Owner">Restaurant Owner</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Register Account</button>
+          <p style="text-align:center; margin-top:1rem; font-size:0.9rem;">
+            Have an account? <a href="javascript:void(0)" onclick="UI.openAuthModal(false)" style="color:var(--primary); font-weight:700;">Sign in</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Restaurant & Admin Dashboard Modal -->
+  <div id="dashboard-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 880px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Management Dashboard</h2>
+          <span style="font-size:0.85rem; color:var(--text-muted);">Current Active Role: <strong id="dash-user-role">Admin</strong></span>
+        </div>
+        <button class="close-btn modal-close-trigger">✕</button>
+      </div>
+
+      <div style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 0.8rem;">Add New Menu Item</h3>
+        <form id="add-menu-form" onsubmit="UI.addDashboardMenuItem(event)" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) 120px; gap: 0.8rem; align-items: flex-end; background: var(--bg); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--surface-border);">
+          <div>
+            <label style="font-size:0.85rem; font-weight:600;">Restaurant</label>
+            <select id="new-item-restaurant" class="form-control" required>
+              <option value="1">Golden Crust Pizza</option>
+              <option value="2">Burger Craft & Shakes</option>
+              <option value="3">Sakura Blossom Sushi Bar</option>
+              <option value="4">Tokyo Ramen</option>
+              <option value="5">Green Garden & Bowls</option>
+              <option value="6">Sweet Dreams Patisserie</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.85rem; font-weight:600;">Dish Name</label>
+            <input type="text" id="new-item-name" class="form-control" placeholder="Special Pasta" required />
+          </div>
+          <div>
+            <label style="font-size:0.85rem; font-weight:600;">Category</label>
+            <select id="new-item-category" class="form-control">
+              <option value="Pizza">Pizza</option>
+              <option value="Burgers">Burgers</option>
+              <option value="Sushi">Sushi</option>
+              <option value="Noodles">Noodles</option>
+              <option value="Salads">Salads</option>
+              <option value="Desserts">Desserts</option>
+              <option value="Beverages">Beverages</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.85rem; font-weight:600;">Price ($)</label>
+            <input type="number" step="0.01" id="new-item-price" class="form-control" placeholder="12.99" required />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">+ Add Item</button>
+          </div>
+        </form>
+      </div>
+
+      <div style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 0.8rem;">Current Menu Items Inventory</h3>
+        <div style="overflow-x: auto; background: var(--surface); border: 1px solid var(--surface-border); border-radius: var(--radius-md);">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+            <thead>
+              <tr style="background: var(--bg); border-bottom: 1px solid var(--surface-border);">
+                <th style="padding: 0.75rem;">Image</th>
+                <th style="padding: 0.75rem;">Name</th>
+                <th style="padding: 0.75rem;">Restaurant</th>
+                <th style="padding: 0.75rem;">Category</th>
+                <th style="padding: 0.75rem;">Price</th>
+                <th style="padding: 0.75rem;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dash-menu-table-body">
+              <!-- Rendered by script.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom: 0.8rem;">Live Platform Orders & Status Management</h3>
+        <div style="overflow-x: auto; background: var(--surface); border: 1px solid var(--surface-border); border-radius: var(--radius-md);">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+            <thead>
+              <tr style="background: var(--bg); border-bottom: 1px solid var(--surface-border);">
+                <th style="padding: 0.75rem;">Order ID</th>
+                <th style="padding: 0.75rem;">Restaurant</th>
+                <th style="padding: 0.75rem;">Amount</th>
+                <th style="padding: 0.75rem;">Live Status</th>
+                <th style="padding: 0.75rem;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="dash-orders-table-body">
+              <!-- Rendered by script.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-col">
+        <div class="logo-brand" style="margin-bottom: 1rem;">
+          <span>🍔</span>
+          <span>Food<span style="color:var(--accent);">Order</span></span>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">A complete frontend web development internship food ordering project featuring comprehensive order workflows, dark mode, responsive design and real-time status simulation.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Popular Categories</h4>
+        <ul>
+          <li><a href="javascript:void(0)" onclick="UI.activeCategory='Pizza'; UI.renderCategoriesBar(); UI.renderRestaurants();">🍕 Artisan Pizzas</a></li>
+          <li><a href="javascript:void(0)" onclick="UI.activeCategory='Burgers'; UI.renderCategoriesBar(); UI.renderRestaurants();">🍔 Smash Burgers</a></li>
+          <li><a href="javascript:void(0)" onclick="UI.activeCategory='Sushi'; UI.renderCategoriesBar(); UI.renderRestaurants();">🍣 Sashimi & Maki</a></li>
+          <li><a href="javascript:void(0)" onclick="UI.activeCategory='Noodles'; UI.renderCategoriesBar(); UI.renderRestaurants();">🍜 Japanese Ramen</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>User & Admin Tools</h4>
+        <ul>
+          <li><a href="javascript:void(0)" onclick="UI.openOrderHistoryModal()">Past Orders</a></li>
+          <li><a href="javascript:void(0)" onclick="UI.openProfileModal()">Customer Profile</a></li>
+          <li><a href="javascript:void(0)" onclick="UI.openDashboardModal()">Restaurant Admin Portal</a></li>
+          <li><a href="javascript:void(0)" onclick="UI.openAuthModal(false)">Switch Role</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Internship Project Info</h4>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Technologies: HTML5, CSS3 Variables & Flex/Grid, Vanilla JavaScript with LocalStorage.</p>
+        <p style="margin-top: 0.6rem; color: var(--text-muted); font-size: 0.9rem;">Theme: Amber/Gold (#F59E0B), White (#FFFFFF) & Light Yellow (#FEF3C7).</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 FoodOrder Platform. Built for Web Development Internship Submission.</p>
+      <p>All Interactive Features Functional</p>
+    </div>
+  </footer>
+
+  <!-- Core JavaScript Application Engine -->
+  <script src="script.js"></script>
+</body>
+</html>
